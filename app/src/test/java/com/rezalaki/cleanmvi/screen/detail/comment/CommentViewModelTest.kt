@@ -87,7 +87,7 @@ class CommentViewModelTest {
     }
 
     @Test
-    fun `check not inserting comment with than 3 characters`() = runTest {
+    fun `check not inserting comment having less than 3 characters`() = runTest {
         val viewModel = createViewModel(BOOK_ID_WITHOUT_COMMENT)
         val collectJob = launch { viewModel.comments.collect {  } }
 
