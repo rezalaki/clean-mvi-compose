@@ -1,6 +1,6 @@
 
-# Clean MVI 
-This is a sample android project to practice jetpack compose, clean architecture, MVI, unit tests and instrument tests.
+# Clean MVI Compose
+This is an android project to practice clean architecture, MVI, unit tests and instrument tests.
 
 ### Todos
 - more unit tests and instrument tests
