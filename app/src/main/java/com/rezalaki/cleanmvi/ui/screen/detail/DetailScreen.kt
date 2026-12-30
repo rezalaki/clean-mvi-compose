@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -63,6 +64,7 @@ fun DetailScreen(
                     DetailEvent.ShowCommentsDialog -> {
                         showCommentsSheet.value = true
                     }
+
                     DetailEvent.HideCommentsDialog -> {
                         if (sheetState.isVisible) {
                             runCatching { sheetState.hide() }
@@ -87,8 +89,11 @@ fun DetailScreen(
 
 
     DetailContent(
-        uiState.value,
-        viewModel::handleIntent
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("detail-screen"),
+        state = uiState.value,
+        intent = viewModel::handleIntent
     )
 
 
@@ -97,11 +102,12 @@ fun DetailScreen(
 
 @Composable
 private fun DetailContent(
+    modifier: Modifier,
     state: DetailUiState,
     intent: (DetailIntent) -> Unit,
 ) {
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier,
     ) {
         Row(
             modifier = Modifier
@@ -151,6 +157,7 @@ private fun DetailContent(
                 intent(DetailIntent.FabClicked)
             },
             modifier = Modifier
+                .testTag("fab")
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
                 .padding(16.dp)

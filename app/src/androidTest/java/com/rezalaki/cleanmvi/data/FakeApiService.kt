@@ -10,7 +10,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class FakeApiService(
     private val pageSizeDefault: Int = 10,
     private val delayMillis: Long = 100L,
-    private val failOnPage: Int? = 1
+    private val failOnPage: Int? = 3
 ) : ApiService {
 
     override suspend fun searchBooks(title: String): Response<BooksResponse> {

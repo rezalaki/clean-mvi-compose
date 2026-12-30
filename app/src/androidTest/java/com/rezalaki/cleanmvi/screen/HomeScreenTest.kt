@@ -1,8 +1,12 @@
 package com.rezalaki.cleanmvi.screen
 
+import android.os.SystemClock
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -10,11 +14,9 @@ import androidx.compose.ui.test.performTextInput
 import com.rezalaki.cleanmvi.MainActivity
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import kotlinx.coroutines.delay
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import kotlin.time.Duration.Companion.milliseconds
 
 
 @HiltAndroidTest
@@ -64,6 +66,47 @@ class HomeScreenTest {
         composeRule.waitUntil(timeoutMillis = 4_000) {
             System.currentTimeMillis() >= deadline
         }
+    }
+
+    @Test
+    fun fetchBooksWithAppleTileClickOneItemGoToDetailScreenClickFabComments_displayCommentsBottomSheetDialog(){
+        val input = composeRule.onNodeWithTag("searchbar")
+        input.performClick()
+        input.performTextInput("apple")
+
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule
+                .onAllNodesWithTag("bookitem", useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+
+        composeRule
+            .onAllNodesWithTag("bookitem")
+            .onFirst()
+            .performClick()
+
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule
+                .onAllNodesWithTag("detail-screen", useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        composeRule
+            .onNodeWithTag("detail-screen")
+            .assertIsDisplayed()
+
+        composeRule
+            .onNodeWithTag("fab")
+            .performClick()
+
+        composeRule.waitUntil(timeoutMillis = 3_000L) {
+            composeRule
+                .onNodeWithText("Comments", useUnmergedTree = true)
+                .isDisplayed()
+        }
+
+        SystemClock.sleep(3_000L)
     }
 
 }

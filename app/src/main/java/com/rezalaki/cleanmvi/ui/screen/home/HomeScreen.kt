@@ -96,7 +96,7 @@ fun HomeScreen(
 
     HomeContent(
         searchbarText = searchbarText,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().testTag("home-screen"),
         state = uiState.value,
         handleIntent = viewModel::handleIntent,
         paginatedBooks = paginatedBooks
@@ -301,6 +301,7 @@ private fun BookItem(
 ) {
     Card(
         modifier = Modifier
+            .testTag("bookitem")
             .fillMaxWidth()
             .padding(horizontal = 0.dp, vertical = 0.dp)
             .clickable {
