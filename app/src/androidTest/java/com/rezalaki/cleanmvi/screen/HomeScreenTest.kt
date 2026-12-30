@@ -44,25 +44,25 @@ class HomeScreenTest {
     }
 
     @Test
-    fun whenInputValueIsApple_showResultsWithAppleWord() {
+    fun whenInputValueIsSample_showResultsWithSampleWord() {
         composeRule.onNodeWithTag("searchbar")
             .performClick()
-            .performTextInput("apple")
+            .performTextInput("sample")
 
         composeRule.waitUntil(timeoutMillis = 8_000) {
             composeRule
-                .onAllNodesWithText("apple", substring = true, ignoreCase = true)
+                .onAllNodesWithText("sample", substring = true, ignoreCase = true)
                 .fetchSemanticsNodes()
                 .size >= 3
         }
 
         val matchingNodes = composeRule.onAllNodesWithText(
-            text = "apple",
+            text = "sample",
             substring = true,
             ignoreCase = true
         )
         assert(matchingNodes.fetchSemanticsNodes().size >= 3) {
-            "Expected at least 3 items containing 'apple', but found ${matchingNodes.fetchSemanticsNodes().size}"
+            "Expected at least 3 items containing 'sample', but found ${matchingNodes.fetchSemanticsNodes().size}"
         }
 
         val deadline = System.currentTimeMillis() + 3_000
