@@ -19,7 +19,7 @@ class BooksRemotePagingSource @Inject constructor(
             val response = apiService.searchBooksPagination(bookTitle, pageNumber, params.loadSize)
 
             if (BuildConfig.DEBUG && pageNumber == 3)
-                throw Exception(">>> PAGE 3 JUST REACHED")
+                throw Exception("page 3 faced unknown error")
 
             val docs = response.docs
             val nextPage = if (response.docs.isNotEmpty()) pageNumber + 1 else null

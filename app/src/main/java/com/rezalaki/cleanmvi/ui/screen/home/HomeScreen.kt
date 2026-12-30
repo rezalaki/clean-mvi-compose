@@ -181,6 +181,7 @@ private fun HomeContent(
                 Text(
                     "No Result found for: \n${searchbarText}",
                     modifier = Modifier
+                        .testTag("no-result")
                         .fillMaxWidth()
                         .padding(all = 40.dp),
                     textAlign = TextAlign.Center
@@ -203,6 +204,7 @@ private fun HomeContent(
                 LazyVerticalStaggeredGrid(
                     columns = gridColumns,
                     modifier = Modifier
+                        .testTag("lazy-column")
                         .fillMaxWidth()
                         .weight(1f),
                     contentPadding = gridPadding,
@@ -237,6 +239,7 @@ private fun HomeContent(
                                     text = "Loading...",
                                     fontSize = 18.sp,
                                     modifier = Modifier
+                                        .testTag("api-loading")
                                         .fillMaxWidth()
                                         .padding(vertical = 48.dp),
                                     textAlign = TextAlign.Center,
@@ -244,6 +247,7 @@ private fun HomeContent(
 
                                 is LoadState.Error -> ErrorBoxWithRetryButton(
                                     modifier = Modifier
+                                        .testTag("api-error")
                                         .fillMaxWidth()
                                         .padding(top = 24.dp, bottom = 56.dp),
                                     onTryAgain = { paginatedBooks.retry() },

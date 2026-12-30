@@ -29,13 +29,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -266,6 +266,7 @@ private fun InputBar(
         value = value,
         onValueChange = onChange,
         modifier = modifier
+            .testTag("input")
             .fillMaxWidth()
             .border(
                 width = 1.dp,
@@ -277,7 +278,10 @@ private fun InputBar(
         },
         trailingIcon = {
             if (value.isNotEmpty()) {
-                IconButton(onClick = onSend) {
+                IconButton(
+                    modifier= Modifier.testTag("send"),
+                    onClick = onSend
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Send,
                         contentDescription = "Send"

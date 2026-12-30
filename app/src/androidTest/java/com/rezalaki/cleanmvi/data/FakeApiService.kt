@@ -8,9 +8,9 @@ import java.io.IOException
 import kotlin.time.Duration.Companion.milliseconds
 
 class FakeApiService(
-    private val pageSizeDefault: Int = 10,
     private val delayMillis: Long = 100L,
-    private val failOnPage: Int? = 3
+    private val failOnPage: Int = 3,
+    private val noResultBookTitle: String = "no-result-title"
 ) : ApiService {
 
     override suspend fun searchBooks(title: String): Response<BooksResponse> {
@@ -22,11 +22,22 @@ class FakeApiService(
         page: Int,
         size: Int
     ): BooksResponse {
-        if (delayMillis > 0L)
-            delay(delayMillis.milliseconds)
+        delay(delayMillis.milliseconds)
 
         if (failOnPage == page) {
-            throw IOException("Simulated failure on page $page")
+            throw IOException("Simulated Error: unable to load data from page $page")
+        }
+
+        if (title == noResultBookTitle) {
+            return BooksResponse(
+                docs = emptyList(),
+                documentationUrl = null,
+                numFound = null,
+                offset = null,
+                q = null,
+                start = null,
+                numFoundExact = null
+            )
         }
 
         val startIndex = (page - 1) * size + 1
