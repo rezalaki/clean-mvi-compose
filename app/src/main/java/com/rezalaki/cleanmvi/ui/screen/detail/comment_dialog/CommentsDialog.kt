@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +27,11 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,6 +48,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.rezalaki.cleanmvi.data.model.comment.CommentEntity
+import com.rezalaki.cleanmvi.ui.component.ConfirmDialog
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -70,6 +78,22 @@ fun CommentsDialog(
         }
     }
 
+    var showConfirmDialog by rememberSaveable { mutableStateOf(false) }
+    var deleteCommentEntity by rememberSaveable { mutableStateOf<CommentEntity?>(null) }
+    if (showConfirmDialog) {
+        ConfirmDialog(
+            title = "Delete Comment",
+            body = "Are you sure to delete this comment?",
+            onDismiss = {
+                showConfirmDialog = false
+            },
+            onConfirm = {
+                viewModel.deleteComment(deleteCommentEntity!!)
+                showConfirmDialog = false
+            },
+        )
+    }
+
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -84,6 +108,10 @@ fun CommentsDialog(
             commentList = commentList.value,
             onInputUpdate = viewModel::updateInput,
             onSaveComment = viewModel::insertComment,
+            onDelete = { comment ->
+                deleteCommentEntity = comment
+                showConfirmDialog = true
+            },
             onBack = onDismissRequest
         )
     }
@@ -97,6 +125,7 @@ private fun CommentsContent(
     commentList: List<CommentEntity>,
     onInputUpdate: (String) -> Unit,
     onSaveComment: () -> Unit,
+    onDelete: (CommentEntity) -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -155,7 +184,8 @@ private fun CommentsContent(
                         commentItem,
                         Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 12.dp)
+                            .padding(bottom = 12.dp),
+                        onDeleteComment = { onDelete(commentItem) }
                     )
                 }
             }
@@ -176,24 +206,31 @@ private fun CommentsContent(
 @Composable
 private fun CommentItem(
     comment: CommentEntity,
-    modifier: Modifier
+    modifier: Modifier,
+    onDeleteComment: () -> Unit,
 ) {
-    Column(modifier) {
-        Text(
-            comment.body,
-            modifier = Modifier
-                .fillMaxWidth(),
-            fontSize = 17.sp
-        )
-        Text(
-            comment.time,
-            modifier = Modifier
-                .fillMaxWidth(),
-            textAlign = TextAlign.Start,
-            fontSize = 13.sp
-        )
+    Row(modifier) {
+        Column(modifier= Modifier.weight(1F)) {
+            Text(
+                comment.body,
+                fontSize = 17.sp
+            )
+            Text(
+                comment.time,
+                textAlign = TextAlign.Start,
+                fontSize = 13.sp
+            )
+        }
+        IconButton(
+            onClick = onDeleteComment
+        ) {
+            Icon(
+                Icons.Default.Delete,
+                contentDescription = "delete",
+                tint = MaterialTheme.colorScheme.error
+            )
+        }
     }
-
 }
 
 
@@ -202,7 +239,8 @@ private fun CommentItem(
 private fun CommentItemPreview() {
     CommentItem(
         comment = CommentEntity(1, "sample", 22, "23:45"),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        onDeleteComment = {}
     )
 }
 

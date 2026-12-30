@@ -34,4 +34,18 @@ class FakeCommentRepository(
         }
     }
 
+    override suspend fun deleteComment(commentEntity: CommentEntity): Result<Unit> {
+        var removed = false
+        commentsFlow.update { current ->
+            val updated = current.toMutableList()
+            removed = updated.remove(commentEntity)
+            if (removed) updated else current
+        }
+        return if (removed) {
+            Result.success(Unit)
+        } else {
+            Result.failure(Throwable("delete comment failed in ${this.javaClass.simpleName} | $commentEntity"))
+        }
+    }
+
 }

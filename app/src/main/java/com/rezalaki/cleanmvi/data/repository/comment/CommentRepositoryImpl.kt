@@ -26,8 +26,20 @@ class CommentRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun deleteComment(commentEntity: CommentEntity): Result<Unit> {
+        return withContext(dispatcherIO) {
+            try {
+                commentsDao.deleteComment(commentEntity)
+                Result.success(Unit)
+            }catch (ex: Exception) {
+                Result.failure(ex)
+            }
+        }
+    }
+
     override fun getComments(bookId: Int): Flow<List<CommentEntity>> {
-        return commentsDao.getComments(bookId)
+        return commentsDao
+            .getComments(bookId)
             .flowOn(dispatcherIO)
     }
 
